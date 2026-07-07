@@ -17,7 +17,7 @@ The package has two layers: a **simulation engine** (this document's Part 1) tha
 | `maxent.py` | engine | `MaxEntRefiner` — inverse-covariance (maximum-entropy) refinement, an alternative to the Adam optimizer |
 | `__init__.py` | engine | Public package exports and version |
 | `_externals.py` | analysis | Lazy, optional-dependency shims (knot-theory / legacy-format backends) |
-| `loader.py` | analysis | `LoaderMixin` — opens `.cndb`/`.ndb` trajectories and slices out coordinate frames |
+| `loader.py` | analysis | `LoaderMixin` — opens `.store`/`.` trajectories and slices out coordinate frames |
 | `shape.py` | analysis | `ShapeMixin` — single-chain shape/dynamics observables (Rg, MSD, chirality, structure factor...) |
 | `contacts.py` | analysis | `ContactMixin` — in-silico Hi-C, insulation, cross-correlation, contact persistence/survival, voxel overlap |
 | `radial.py` | analysis | `RadialMixin` — radial organisation relative to the nuclear/chromosome centre |
@@ -63,7 +63,7 @@ for block in range(1000):
 from chromodyn.analysis import TrajectoryStudio
 
 studio = TrajectoryStudio()
-studio.load_cndb("run1_0.store")
+studio.load_store("run1_0.store")
 
 xyz = studio.read_frames("run1_0.store", frames=(1, None, 1))
 hic = studio.simulated_hic(xyz)
@@ -168,17 +168,17 @@ Re-exports the public API — `ChromatinEngine`, `AdamRefiner`, `MaxEntRefiner`,
 
 # Part 2 — Analysis subpackage
 
-The analysis layer reads back the trajectories `engine.py` writes (`.store`/HDF5, or the legacy `.cndb`/`.ndb` formats) and computes structural, contact, radial, regional, free-energy/kinetic, and structural-variant observables from them. It is organized as a set of mixins, each holding a cohesive family of methods that all operate on the same `(T, N, 3)` coordinate-stack convention (`T` frames, `N` beads, 3 spatial dimensions) produced by `LoaderMixin.read_frames`.
+The analysis layer reads back the trajectories `engine.py` writes (`.store`/HDF5, or the legacy `.store`/`.` formats) and computes structural, contact, radial, regional, free-energy/kinetic, and structural-variant observables from them. It is organized as a set of mixins, each holding a cohesive family of methods that all operate on the same `(T, N, 3)` coordinate-stack convention (`T` frames, `N` beads, 3 spatial dimensions) produced by `LoaderMixin.read_frames`.
 
 ### `_externals.py`
 
-Lazy, fail-soft imports for two optional third-party backends: `Knot` (a knot-theory backend for topology analyses, e.g. Alexander polynomial) and `Chrom_utils` (converts legacy `.ndb` files to `.store`/HDF5). Both are attempted at import time and set to `None` on failure rather than raising, so the rest of the package still loads without them. The `require(obj, name)` helper raises a clear `RuntimeError` naming the missing backend at the point of use, instead of failing confusingly deep inside an analysis call.
+Lazy, fail-soft imports for two optional third-party backends: `Knot` (a knot-theory backend for topology analyses, e.g. Alexander polynomial) and `Chrom_utils` (converts legacy `.` files to `.store`/HDF5). Both are attempted at import time and set to `None` on failure rather than raising, so the rest of the package still loads without them. The `require(obj, name)` helper raises a clear `RuntimeError` naming the missing backend at the point of use, instead of failing confusingly deep inside an analysis call.
 
 ### `loader.py`
 
 `LoaderMixin` is the foundation every other analysis mixin builds on:
 
-- `load_cndb(filename)` — opens a `.cndb` trajectory (auto-converting from `.ndb` via `Chrom_utils` if needed), and populates `ChromSeq`, `uniqueChromSeq`, `dictChromSeq` (label → bead indices), `Nbeads`, and `Nframes`.
+- `load_store(filename)` — opens a `.store` trajectory (auto-converting from `.` via `Chrom_utils` if needed), and populates `ChromSeq`, `uniqueChromSeq`, `dictChromSeq` (label → bead indices), `Nbeads`, and `Nframes`.
 - `read_frames(filename, frames=(1, None, 1), beadSelection=None, XYZ=(0, 1, 2))` — the main workhorse; opens the trajectory file and returns an `(n_frames, n_selected_beads, len(XYZ))` array over the requested frame range/bead subset/axis selection. Aliased as `xyz(...)` for backward compatibility.
 - `read_bead_labels(seq_file, ...)` — loads a two-column bead-index/type-label file into a label array aligned to a bead selection, auto-detecting whether indices are 0- or 1-based.
 - `__repr__` — a human-readable summary (frame count, bead count, distinct types) for interactive use.

@@ -18,7 +18,7 @@ The package has two layers: a **simulation engine** (this document's Part 1) tha
 | `__init__.py` | engine | Public package exports and version |
 | `_externals.py` | analysis | Lazy, optional-dependency shims (knot-theory / legacy-format backends) |
 | `loader.py` | analysis | `LoaderMixin` — opens `.store`/`.` trajectories and slices out coordinate frames |
-| `shape.py` | analysis | `ShapeMixin` — single-chain shape/dynamics observables (Rg, MSD, chirality, structure factor...) |
+| `shape.py` | analysis | `ShapeMixin` — single-chain shape/dynamics observables (Rg, MSD, structure factor...) |
 | `contacts.py` | analysis | `ContactMixin` — in-silico Hi-C, insulation, cross-correlation, contact persistence/survival, voxel overlap |
 | `radial.py` | analysis | `RadialMixin` — radial organisation relative to the nuclear/chromosome centre |
 | `regions.py` | analysis | `RegionMixin` — per-ROI compartment, compaction and boundary order parameters |
@@ -191,7 +191,6 @@ Lazy, fail-soft imports for two optional third-party backends: `Knot` (a knot-th
 - `end_to_end(xyz)` / `end_to_end_across(xyz, idx_left, idx_right)` — end-to-end distance (first/last bead, or an arbitrary pair) with quartile summary stats.
 - `ks_end_to_end(d_a, d_b)` — two-sample KS test between two end-to-end distance distributions.
 - `mean_squared_displacement(xyz)` — per-bead MSD via an FFT-based (Wiener-Khinchin) autocorrelation, avoiding the O(T²) naive computation.
-- `chirality(xyz, neig_beads=4)` — a local chirality parameter Ψ computed from four neighboring-bead vectors, per bead per frame.
 - `structure_factor(xyz, q_range, n_q, n_directions)` — direction-averaged static structure factor S(q) for one frame, sampled over random q-vector orientations.
 - `domain_orientation_angle(xyz, domainA_idx, domainB_idx)` — angle between the principal inertia axes of two bead domains, per frame, with mean/std summary.
 

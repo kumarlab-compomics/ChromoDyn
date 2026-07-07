@@ -256,16 +256,3 @@ Lazy, fail-soft imports for two optional third-party backends: `Knot` (a knot-th
 - `classify_fusion_frames` — a simpler, self-contained version of the same idea (distance/contact/jump/velocity, median-split) that labels frames as insulated or fused without going through `fusion_index`.
 
 ---
-
-## Known issues found while documenting
-
-Cross-checking the engine and analysis modules against each other and against how their own methods call one another surfaced these gaps:
-
-1. `ChromatinEngine.add_backbone` (engine.py) calls `energy.fene_backbone(...)`, which does not exist in `energy.py` (only `harmonic_backbone` is defined). Calling `add_backbone` will fail with `AttributeError`.
-2. `io_formats.write_pdb` has an unreachable-looking second block (the `.store` flat-file writer) that references undefined names (`header`, `seqchr`, `body`, `loops`, `distinct_types`, `total_beads`, `loop_anchors`). It will raise `NameError` if executed.
-3. `ChromatinEngine.advance` falls back to `self.steps_per_block` when called with `steps=None`, but `steps_per_block` is never assigned anywhere in the class. Always pass an explicit `steps` value to `advance`.
-4. `chromodyn/__init__.py` imports `TrajectoryStudio` from a `.analysis` subpackage, but none of the eight analysis files in this drop define a `TrajectoryStudio` class or an `analysis/__init__.py` — only the seven independent mixins (`LoaderMixin`, `ShapeMixin`, `ContactMixin`, `RadialMixin`, `RegionMixin`, `LandscapeMixin`, `SVMixin`). Something (presumably `analysis/__init__.py`, not included here) is expected to combine them into one `TrajectoryStudio(LoaderMixin, ShapeMixin, ...)` class.
-5. Several analysis methods reference attributes that are never defined anywhere in these eight files: `contacts.py`'s `contact_survival_by_compartment` calls `self.load_store(...)` and reads `self.Type_conversion`; `radial.py`'s `radial_position_dynamics` reads `self.Type_conversion`/`self.Type_conversionInv`. These must be supplied by whatever class assembles the mixins (see #4) — they won't work if the mixins are used standalone.
-6. `landscape.py`'s `populations_from_score(method="percentile")` ignores its `percentiles` argument and always thresholds at a hardcoded 0.5. Use `"otsu"` or `"fixed"` for a threshold that actually reflects its parameters.
-
-None of these block using the bulk of the toolkit — most force builders, seeding/I/O paths, and analysis mixins check out cleanly — but all six are worth fixing (or working around) before relying on the specific methods named above.

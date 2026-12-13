@@ -6,7 +6,7 @@ ChromoDyn incorporates and adapts code from third-party open-source software. Th
 
 ## OpenMiChroM
 
-**Source:** https://github.com  
+**Source:** https://github.com/junioreif/OpenMiChroM
 **Adapted components:** NDB/CNDB trajectory reader (`chromodyn/analysis/loader.py`) and NDB format exporter routines.
 
 ```text

@@ -1,6 +1,6 @@
 # chromodyn
 
-`chromodyn` is a modular toolkit for chromatin-dynamics simulations built on top of [OpenMM](http://openmm.org/). It drives coarse-grained polymer simulations of chromosomes whose interaction parameters are tuned against experimental Hi-C contact maps, and it ships an accompanying trajectory-analysis toolkit, following the maximum-entropy / energy-landscape approach of Zhang & Wolynes (*PNAS* 112.19, 2015: 6062–6067).
+`chromodyn` adapts the MiChroM modeling framework for investigating chromatin-dynamics simulations built on top of [OpenMM](http://openmm.org/). It performs coarse-grained polymer simulations of chromosomes whose interaction parameters are tuned against experimental Hi-C contact maps, and associated trajectory-analysis sciprts, following the maximum-entropy / energy-landscape approach of Zhang & Wolynes (*PNAS* 112.19, 2015: 6062–6067).
 
 The package has two layers: a **simulation engine** (this document's Part 1) that builds, runs and checkpoints a chromatin polymer simulation in OpenMM, and an **analysis subpackage** (Part 2) that reads the resulting trajectories back out and computes structural, contact-based, and kinetic observables from them.
 
